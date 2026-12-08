@@ -37,6 +37,27 @@ export function finalizeDimensionLayout(svg, document) {
  for(const label of labels){
   const original=label.getAttribute('transform')||'', group=label.closest('[data-dimension-id]');
   const rotated=original.includes('rotate');
+  if(label.dataset.role==='dimension-note'&&rotated){
+   const mainLine=[...group.querySelectorAll('line')].find(n=>Math.abs(+n.getAttribute('x1')-+n.getAttribute('x2'))<1e-8&&Math.abs(+n.getAttribute('y1')-+n.getAttribute('y2'))>2);
+   if(mainLine){
+    const spanTop=Math.min(+mainLine.getAttribute('y1'),+mainLine.getAttribute('y2')),spanBottom=Math.max(+mainLine.getAttribute('y1'),+mainLine.getAttribute('y2'));
+    const avail=Math.max(4,spanBottom-spanTop-3.5);
+    const cur=box(label),curH=cur.maxY-cur.minY,curFont=parseFloat(label.getAttribute('font-size'))||3.5;
+    if(curH>avail&&curH>0){
+     const nextFont=Math.max(1.8,Number((curFont*(avail/curH)).toFixed(2)));
+     const arrowX=parseFloat(label.dataset.arrowX),gap=parseFloat(label.dataset.textGap)||1,midY=(spanTop+spanBottom)/2;
+     label.setAttribute('font-size',String(nextFont));
+     if(Number.isFinite(arrowX)){
+      const nx=arrowX+nextFont+gap;
+      label.setAttribute('x',String(nx));
+      label.setAttribute('y',String(midY));
+      label.setAttribute('transform',`rotate(-90 ${nx} ${midY})`);
+     }
+    }
+   }
+   accepted.push(box(label));
+   continue;
+  }
   let found=false;
   for(let attempt=0;attempt<49;attempt++){
    const shift=attempt===0?0:Math.ceil((attempt%25)/2)*4*(attempt%2?1:-1);

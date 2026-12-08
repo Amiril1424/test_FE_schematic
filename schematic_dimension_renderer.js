@@ -16,9 +16,10 @@ export function renderPoleDimensions(svg, data, transform, poleLeft, document) {
   if(short){line(g,{x,y:a.y},{x,y:a.y+2*s.arrowLength});line(g,{x,y:b.y},{x,y:b.y-2*s.arrowLength});}
   text(g,x-s.textGap,(a.y+b.y)/2,dim.label,s,true);
   if(dim.note){
-   const span=Math.abs(b.y-a.y),approxEms=Math.max(1,[...dim.note].reduce((sum,ch)=>sum+(/[\u3000-\u9fff\uff00-\uffef]/.test(ch)?1:0.55),0));
-   const noteFontSize=span>0&&approxEms*s.fontSize>span-2?Math.max(2.2,Math.min(s.fontSize,(span-2)/approxEms)):s.fontSize;
-   text(g,x+noteFontSize+s.textGap,(a.y+b.y)/2,dim.note,{...s,fontSize:noteFontSize},true);
+   const noteEl=text(g,x+s.fontSize+s.textGap,(a.y+b.y)/2,dim.note,s,true);
+   noteEl.dataset.role='dimension-note';
+   noteEl.dataset.arrowX=String(x);
+   noteEl.dataset.textGap=String(s.textGap);
   }
  }
  for(const dim of data.diameterReferences){
