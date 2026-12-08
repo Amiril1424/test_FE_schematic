@@ -1,4 +1,4 @@
-﻿/** Paper-mm renderer for pole dimensions only. */
+/** Paper-mm renderer for pole dimensions only. */
 export function renderPoleDimensions(svg, data, transform, poleLeft, document) {
  const ns='http://www.w3.org/2000/svg';
  const el=(parent,name,attrs,text)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;parent.append(n);return n;};
@@ -15,7 +15,11 @@ export function renderPoleDimensions(svg, data, transform, poleLeft, document) {
   arrow(g,{x,y:a.y},0,short?1:-1,s);arrow(g,{x,y:b.y},0,short?-1:1,s);
   if(short){line(g,{x,y:a.y},{x,y:a.y+2*s.arrowLength});line(g,{x,y:b.y},{x,y:b.y-2*s.arrowLength});}
   text(g,x-s.textGap,(a.y+b.y)/2,dim.label,s,true);
-  if(dim.note)text(g,x+s.fontSize+s.textGap,(a.y+b.y)/2,dim.note,s,true);
+  if(dim.note){
+   const span=Math.abs(b.y-a.y),approxEms=Math.max(1,[...dim.note].reduce((sum,ch)=>sum+(/[\u3000-\u9fff\uff00-\uffef]/.test(ch)?1:0.55),0));
+   const noteFontSize=span>0&&approxEms*s.fontSize>span-2?Math.max(2.2,Math.min(s.fontSize,(span-2)/approxEms)):s.fontSize;
+   text(g,x+noteFontSize+s.textGap,(a.y+b.y)/2,dim.note,{...s,fontSize:noteFontSize},true);
+  }
  }
  for(const dim of data.diameterReferences){
   const s=dim.paper.style,a=transform.toPaper(dim.engineering.start),b=transform.toPaper(dim.engineering.end);

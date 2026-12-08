@@ -33,7 +33,7 @@ export function finalizeDimensionLayout(svg, document) {
   for(const n of group.querySelectorAll('text,circle')){const attr=n.tagName==='text'?'y':'cy';n.setAttribute(attr,+n.getAttribute(attr)+delta);}
  }
  const accepted=[],issues=arrangeDiameterCallouts(svg);
- const lines=[...svg.querySelectorAll('[data-dimension-id] line')].map(node=>({id:node.closest('[data-dimension-id]').dataset.dimensionId,bounds:box(node)}));
+ const lines=[...svg.querySelectorAll('[data-dimension-id] line')].map(node=>({id:node.closest('[data-dimension-id]').dataset.dimensionId,horizontal:Math.abs(+node.getAttribute('y1')-+node.getAttribute('y2'))<1e-8,bounds:box(node)}));
  for(const label of labels){
   const original=label.getAttribute('transform')||'', group=label.closest('[data-dimension-id]');
   const rotated=original.includes('rotate');
@@ -43,7 +43,7 @@ export function finalizeDimensionLayout(svg, document) {
    const extra=attempt>=25 ? -6 : 0;
    label.setAttribute('transform',`translate(${rotated?extra:shift} ${rotated?shift:extra}) ${original}`);
    const b=box(label);
-   if(b.minX>=5&&b.maxX<=205&&b.minY>=5&&b.maxY<=292&&!accepted.some(a=>overlaps(a,b))&&!lines.some(line=>line.id!==group.dataset.dimensionId&&overlaps(line.bounds,b,0.25))){accepted.push(b);found=true;break;}
+   if(b.minX>=5&&b.maxX<=205&&b.minY>=5&&b.maxY<=292&&!accepted.some(a=>overlaps(a,b))&&!lines.some(line=>(line.id!==group.dataset.dimensionId||(rotated&&line.horizontal))&&overlaps(line.bounds,b,0.25))){accepted.push(b);found=true;break;}
   }
   if(!found){label.setAttribute('transform',original);accepted.push(box(label));issues.push({dimensionId:group.dataset.dimensionId,code:'label-space',message:'No clear initial label position; review layout.'});}
  }
