@@ -17,7 +17,7 @@ export function arrangeDiameterCallouts(svg) {
     const tx=+text.getAttribute('x'),ty=+text.getAttribute('y');
     const obstacles=[...svg.querySelectorAll('[data-dimension-id] line')].filter(n=>!group.contains(n)).flatMap(n=>segments(n).map(part=>({...part,dimensionStroke:true,arrow:Math.hypot(+n.getAttribute('x2')-n.getAttribute('x1'),+n.getAttribute('y2')-n.getAttribute('y1'))<4})));
     const labels=[...svg.querySelectorAll('[data-dimension-id] text')].filter(n=>!group.contains(n)).map(n=>{
-      const b=n.getBBox(),m=svg.getCTM().inverse().multiply(n.getCTM());
+      const b=n.getBBox(),rootCtm=svg.getScreenCTM(),nodeCtm=n.getScreenCTM(),m=rootCtm&&nodeCtm?rootCtm.inverse().multiply(nodeCtm):new DOMMatrix();
       const points=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].map(([x,y])=>({x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f}));
       const x=Math.min(...points.map(p=>p.x)),y=Math.min(...points.map(p=>p.y));
       return{x,y,width:Math.max(...points.map(p=>p.x))-x,height:Math.max(...points.map(p=>p.y))-y};

@@ -8,7 +8,8 @@ export function analyzeDrawingSpace(svg,{includeLeaders=false,excludeObjectHeigh
  for(const node of svg.querySelectorAll('path,line,circle,text')){
   if(!includeLeaders&&node.closest('[data-layer="leaders"]'))continue;
   if(excludeObjectHeights&&node.closest('[data-layer="object-height-dimensions"]'))continue;
-  const m=svg.getCTM().inverse().multiply(node.getCTM());
+  const rootCtm=svg.getScreenCTM(),nodeCtm=node.getScreenCTM();
+  const m=rootCtm&&nodeCtm?rootCtm.inverse().multiply(nodeCtm):new DOMMatrix();
   const convert=p=>({x:m.a*p.x+m.c*p.y+m.e,y:m.b*p.x+m.d*p.y+m.f});
   const dimension=Boolean(node.closest('[data-dimension-id]'));
   const owner=node.closest('[data-component-id]')?.dataset.componentId;

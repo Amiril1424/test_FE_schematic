@@ -8,7 +8,7 @@ export function finalizeDimensionLayout(svg, document) {
  const detached=!svg.isConnected;
  if(detached){host.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden';document.body.append(host);host.append(svg);}
  const box=node=>{
-  const b=node.getBBox(), m=svg.getCTM().inverse().multiply(node.getCTM());
+  const b=node.getBBox(), rootCtm=svg.getScreenCTM(), nodeCtm=node.getScreenCTM(), m=rootCtm&&nodeCtm?rootCtm.inverse().multiply(nodeCtm):new DOMMatrix();
   const points=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].map(([x,y])=>({x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f}));
   return {minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minY:Math.min(...points.map(p=>p.y)),maxY:Math.max(...points.map(p=>p.y))};
  };
